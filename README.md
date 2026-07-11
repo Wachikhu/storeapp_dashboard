@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Stock Executive Dashboard
 
-## Getting Started
+Next.js dashboard สำหรับผู้บริหารดูข้อมูลสต็อกสินค้า เชื่อมต่อ Neon PostgreSQL แบบสด (live query ทุกครั้งที่โหลดหน้า)
 
-First, run the development server:
+## Run
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+เปิด http://localhost:3000 (จะ redirect ไป `/overview` อัตโนมัติ)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`.env.local` มี `DATABASE_URL` ชี้ไปที่ฐานข้อมูล Neon อยู่แล้ว
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Pages
 
-## Learn More
+- `/overview` — ภาพรวม (KPI: มูลค่าสต็อกรวม, จำนวน SKU, สินค้าใกล้หมด, ปริมาณเคลื่อนไหว)
+- `/stock-value` — มูลค่าสต็อกแยกตามคลัง/หมวดหมู่ + ตาราง Top 10
+- `/low-stock` — สินค้าต่ำกว่าจุดสั่งซื้อ (reorder point)
+- `/movements` — แนวโน้ม IN/OUT และสินค้าที่เคลื่อนไหวออกมากที่สุด
 
-To learn more about Next.js, take a look at the following resources:
+Filter bar (คลัง/หมวดหมู่/ซัพพลายเออร์/ช่วงเวลา) อยู่ใต้เมนู fixed top และกรองข้อมูลทุกกราฟ/สถิติแบบทันที (client-side, ไม่ต้องโหลดหน้าใหม่) ตัวกรองจะจำค่าไว้ตอนสลับแท็บ
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Fonts: Anuphan (ไทย) + Inter (อังกฤษ/ตัวเลข) ผ่าน `next/font/google`
+- ข้อมูลทั้งหมดดึงจาก DB ครั้งเดียวตอนโหลดหน้า (`app/layout.tsx`) แล้วกรอง/คำนวณฝั่ง client — เหมาะกับขนาดข้อมูลปัจจุบัน หากข้อมูลโตมากในอนาคตควรย้าย aggregation ไปทำที่ SQL/API แทน
